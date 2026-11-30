@@ -6,22 +6,23 @@ import StatusBadge from '@/components/common/StatusBadge'
 import Panel from '@/components/common/Panel'
 import ErrorPanel from '@/components/common/ErrorPanel'
 import Loading from '@/components/common/Loading'
-import { fetchClusterInfo, fetchOverview } from '@/lib/api'
+import WritesPanel from '@/components/settings/WritesPanel'
+import { fetchActor, fetchClusterInfo, fetchOverview } from '@/lib/api'
 import { formatCpu, formatMemory } from '@/lib/format'
 
 /**
- * Read-only by design. Every value here comes from the environment the API was
- * started with, so showing an editable field would imply a write path that does
- * not and should not exist: changing a safety gate belongs in deployment
- * config, not in a button on a web page.
+ * Everything here comes from the environment the API was started with, except
+ * the write switch, which anyone signed in may flip with a recorded reason.
  */
 export default function Settings() {
   const info = useQuery({ queryKey: ['cluster', 'info'], queryFn: fetchClusterInfo })
   const overview = useQuery({ queryKey: ['namespace', 'overview'], queryFn: fetchOverview })
+  const actor = useQuery({ queryKey: ['actor'], queryFn: fetchActor, staleTime: Infinity })
 
   if (info.isPending || overview.isPending) return <Loading />
   if (info.error) return <ErrorPanel title="Could not read settings" error={info.error} />
-  if (overview.error) return <ErrorPanel title="Could not read the namespace" error={overview.error} />
+  if (overview.error)
+    return <ErrorPanel title="Could not read the namespace" error={overview.error} />
 
   const budget = overview.data.budget
   const caps = info.data.capabilities
@@ -34,6 +35,8 @@ export default function Settings() {
           How to use this tool
         </Link>
       </p>
+
+      {info.data.writes && <WritesPanel state={info.data.writes} user={actor.data?.user} />}
 
       <Panel className="p-4">
         <h2 className="text-sm font-semibold text-foreground">Budget</h2>
@@ -53,8 +56,8 @@ export default function Settings() {
             scoped to the namespace and cannot read node capacity, so the tool has no way to know
             how much room the cluster actually has. Set{' '}
             <code className="font-mono text-xs">ARM_BUDGET_CPU_CORES</code> and{' '}
-            <code className="font-mono text-xs">ARM_BUDGET_MEMORY_GI</code> to replace the
-            derived figure with the allowance your team actually agreed.
+            <code className="font-mono text-xs">ARM_BUDGET_MEMORY_GI</code> to replace the derived
+            figure with the allowance your team actually agreed.
           </p>
         ) : (
           <p className="mt-3 rounded-md bg-success-subtle p-3 text-xs text-foreground">
@@ -65,17 +68,8 @@ export default function Settings() {
 
       <Panel className="p-4">
         <h2 className="text-sm font-semibold text-foreground">Safety gates</h2>
-        <p className="mt-1 text-xs text-muted-foreground">
-          Set where the API is started. Actions stay unavailable until they are opened.
-        </p>
+        <p className="mt-1 text-xs text-muted-foreground">Set where the API is started.</p>
         <ul className="mt-3 space-y-2">
-          <Gate
-            name="ARM_READ_ONLY"
-            on={safety.read_only}
-            onLabel="every mutating route returns 403"
-            offLabel="mutating routes are enabled"
-            safeWhenOn
-          />
           <Gate
             name="ARM_ALLOW_GUARDED_ACTIONS"
             on={safety.allow_guarded_actions}
@@ -100,8 +94,8 @@ export default function Settings() {
           <p className="mt-1 max-w-prose text-xs text-muted-foreground">
             No rates are configured, so no cost is shown anywhere. Set{' '}
             <code className="font-mono text-xs">ARM_COST_PER_CORE_HOUR</code> and{' '}
-            <code className="font-mono text-xs">ARM_COST_PER_GI_HOUR</code> to price the
-            reclaimable figures. The tool will not invent a price.
+            <code className="font-mono text-xs">ARM_COST_PER_GI_HOUR</code> to price the reclaimable
+            figures. The tool will not invent a price.
           </p>
         ) : (
           <p className="mt-1 font-mono text-xs text-foreground">
@@ -126,7 +120,11 @@ export default function Settings() {
                 ) : (
                   <Minus size={12} className="shrink-0 text-muted-foreground" aria-label="no" />
                 )}
-                <span className={value ? 'font-mono text-foreground' : 'font-mono text-muted-foreground'}>
+                <span
+                  className={
+                    value ? 'font-mono text-foreground' : 'font-mono text-muted-foreground'
+                  }
+                >
                   {key}
                 </span>
               </li>
@@ -142,8 +140,9 @@ export default function Settings() {
 
         {overview.data.degraded.length > 0 && (
           <p className="mt-3 rounded-md bg-warning-subtle p-3 text-xs text-foreground">
-            Could not be read: <span className="font-mono">{overview.data.degraded.join(', ')}</span>
-            . Anything depending on these is shown as unknown rather than as zero.
+            Could not be read:{' '}
+            <span className="font-mono">{overview.data.degraded.join(', ')}</span>. Anything
+            depending on these is shown as unknown rather than as zero.
           </p>
         )}
       </Panel>

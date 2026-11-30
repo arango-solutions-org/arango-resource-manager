@@ -21,7 +21,15 @@ from typing import Any
 import structlog
 
 from app.models.actions import ActionRecord
-from app.store.activity import ActivityLogError, ActivityStart, Change, RestorePoint
+from app.store.activity import (
+    SWITCH_OFF,
+    SWITCH_ON,
+    ActivityLogError,
+    ActivityStart,
+    Change,
+    RestorePoint,
+    SwitchRecord,
+)
 
 log = structlog.get_logger(__name__)
 
@@ -138,6 +146,21 @@ class FileActivityLog:
     def history(self, namespace: str, limit: int = 100) -> list[ActionRecord]:
         records = [r for r in self._read() if r["namespace"] == namespace]
         return [to_action_record(r) for r in reversed(records)][:limit]
+
+    def last_switch(self, namespace: str) -> SwitchRecord | None:
+        for record in reversed(self._read()):
+            if (
+                record["namespace"] == namespace
+                and record["action"] in (SWITCH_ON, SWITCH_OFF)
+                and record["status"] == "succeeded"
+            ):
+                return SwitchRecord(
+                    enabled=record["action"] == SWITCH_ON,
+                    at=record["started_at"],
+                    actor=record.get("actor") or "unknown",
+                    reason=record.get("reason"),
+                )
+        return None
 
 
 def to_action_record(record: dict[str, Any]) -> ActionRecord:

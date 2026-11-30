@@ -37,7 +37,14 @@ from arango.exceptions import ArangoError
 from app.config import Settings
 from app.identity import Actor
 from app.models.actions import ActionRecord
-from app.store.activity import ActivityLogError, ActivityStart, RestorePoint
+from app.store.activity import (
+    SWITCH_OFF,
+    SWITCH_ON,
+    ActivityLogError,
+    ActivityStart,
+    RestorePoint,
+    SwitchRecord,
+)
 from app.store.state import now, to_action_record
 
 log = structlog.get_logger(__name__)
@@ -445,6 +452,32 @@ class ArangoActivityLog:
             if point is not None:
                 result[f"{w['kind']}/{w['name']}"] = point
         return result
+
+    def last_switch(self, namespace: str) -> SwitchRecord | None:
+        try:
+            rows = _query(
+                self._db,
+                """
+                FOR a IN activities
+                  FILTER a.namespace == @ns AND a.action IN @actions AND a.status == "succeeded"
+                  SORT a.started_at DESC
+                  LIMIT 1
+                  LET actor = FIRST(FOR g IN 1 OUTBOUND a wasAssociatedWith RETURN g.name)
+                  RETURN MERGE(a, {actor})
+                """,
+                {"ns": namespace, "actions": [SWITCH_ON, SWITCH_OFF]},
+            )
+        except ArangoError as exc:
+            raise ActivityLogError(f"Could not read the activity log: {exc}") from exc
+        if not rows:
+            return None
+        row = rows[0]
+        return SwitchRecord(
+            enabled=row["action"] == SWITCH_ON,
+            at=row["started_at"],
+            actor=row.get("actor") or "unknown",
+            reason=row.get("reason"),
+        )
 
     def history(self, namespace: str, limit: int = 100) -> list[ActionRecord]:
         try:

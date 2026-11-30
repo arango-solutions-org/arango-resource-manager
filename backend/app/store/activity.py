@@ -54,6 +54,20 @@ class RestorePoint:
     actor: str
 
 
+@dataclass(frozen=True)
+class SwitchRecord:
+    """The last time someone turned writes on or off."""
+
+    enabled: bool
+    at: str
+    actor: str
+    reason: str | None
+
+
+SWITCH_ON = "writes_on"
+SWITCH_OFF = "writes_off"
+
+
 class ActivityLogError(Exception):
     """The log could not be written or read. The action must not proceed."""
 
@@ -70,3 +84,7 @@ class ActivityLog(Protocol):
         ...
 
     def history(self, namespace: str, limit: int = 100) -> list[ActionRecord]: ...
+
+    def last_switch(self, namespace: str) -> SwitchRecord | None:
+        """The latest writes-on or writes-off that succeeded, if any."""
+        ...

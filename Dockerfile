@@ -22,8 +22,7 @@ ENV UV_COMPILE_BYTECODE=1 \
     UV_PROJECT_ENVIRONMENT=/opt/venv \
     PATH=/opt/venv/bin:$PATH \
     PYTHONUNBUFFERED=1 \
-    ARM_STATIC_DIR=/app/static \
-    ARM_READ_ONLY=true
+    ARM_STATIC_DIR=/app/static
 
 WORKDIR /app/backend
 COPY backend/pyproject.toml backend/uv.lock ./

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter
 
-from app.api.deps import ActorDep, ClientsDep, SettingsDep
+from app.api.deps import ActorDep, ClientsDep, EffectiveSettingsDep, SettingsDep
 from app.api.v1.actions import _blocked, _log
 from app.models.actions import ActionResult, DatabaseScaleRequest
 from app.services import actions as action_service
@@ -25,7 +25,10 @@ def database_status(clients: ClientsDep, settings: SettingsDep):  # noqa: ANN201
 
 @router.post("/scale", response_model=ActionResult)
 def database_scale(  # noqa: ANN201
-    request: DatabaseScaleRequest, clients: ClientsDep, settings: SettingsDep, actor: ActorDep
+    request: DatabaseScaleRequest,
+    clients: ClientsDep,
+    settings: EffectiveSettingsDep,
+    actor: ActorDep,
 ):
     activity_id: str | None = None
     store = None

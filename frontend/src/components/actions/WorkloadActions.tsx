@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { Minus, Plus, Power, RotateCw, Undo2, XCircle } from 'lucide-react'
 import { useState } from 'react'
+import { WRITES_OFF_HINT } from '@/lib/writes'
 
 import ActionDialog from '@/components/actions/ActionDialog'
 import Hint from '@/components/common/Hint'
@@ -31,12 +32,12 @@ export default function WorkloadActions({ workload, readOnly }: Props) {
   if (workload.protection.level === 'protected') return null
 
   const disabled = readOnly
-  const hint = readOnly ? 'Read-only mode is on (ARM_READ_ONLY). No action will run.' : undefined
+  const hint = readOnly ? WRITES_OFF_HINT : undefined
 
   // What stopping this would hand back to the pool. It is the reason to do it,
   // so it belongs on the button rather than one page deeper.
   const frees = `${formatCpu(workload.resources.requests.cpu_cores)}, ${formatMemory(
-    workload.resources.requests.memory_bytes
+    workload.resources.requests.memory_bytes,
   )}`
   const alreadyStopped = workload.desired_replicas === 0
   const stopHint = hint ?? `Scale to 0, freeing ${frees}`
@@ -57,14 +58,19 @@ export default function WorkloadActions({ workload, readOnly }: Props) {
         <Step
           icon={<Minus size={11} />}
           label="one fewer replica"
-          hint={hint ?? (workload.desired_replicas <= 0 ? 'Already at 0 replicas.' : 'One fewer replica')}
+          hint={
+            hint ??
+            (workload.desired_replicas <= 0 ? 'Already at 0 replicas.' : 'One fewer replica')
+          }
           disabled={disabled || target <= 0}
           onClick={() => {
             setTarget(Math.max(0, target - 1))
             setOpen('scale')
           }}
         />
-        <span className="px-1.5 font-mono text-xs text-foreground">{workload.desired_replicas}</span>
+        <span className="px-1.5 font-mono text-xs text-foreground">
+          {workload.desired_replicas}
+        </span>
         <Step
           icon={<Plus size={11} />}
           label="one more replica"
@@ -225,7 +231,9 @@ function IconButton({
         disabled={disabled}
         onClick={onClick}
         className={`rounded border border-border bg-background px-1.5 py-1 disabled:cursor-not-allowed disabled:opacity-30 ${
-          danger ? 'text-muted-foreground hover:text-destructive-text' : 'text-muted-foreground hover:text-primary'
+          danger
+            ? 'text-muted-foreground hover:text-destructive-text'
+            : 'text-muted-foreground hover:text-primary'
         }`}
       >
         {icon}

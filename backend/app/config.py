@@ -19,6 +19,7 @@ def _blank_to_none(value: object) -> object:
 
 
 OptionalFloat = Annotated[float | None, BeforeValidator(_blank_to_none)]
+OptionalBool = Annotated[bool | None, BeforeValidator(_blank_to_none)]
 
 
 class Settings(BaseSettings):
@@ -32,7 +33,11 @@ class Settings(BaseSettings):
     namespace: str = ""
 
     # Safety gates. read_only is the master kill switch for every mutating route.
-    read_only: bool = True
+    # true: locked read-only. false: writes always on. Unset: read-only until
+    # someone signed in turns writes on in the app (see app.services.writes).
+    read_only: OptionalBool = None
+    # Writes turned on in the app switch themselves off after this. 0 = never.
+    writes_auto_off_hours: float = 8.0
     allow_guarded_actions: bool = False
     allow_database_scaling: bool = False
 

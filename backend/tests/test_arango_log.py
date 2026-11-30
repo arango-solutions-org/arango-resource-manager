@@ -190,3 +190,30 @@ def test_the_log_database_is_created_on_first_use() -> None:
     finally:
         if name in system.databases():
             system.delete_database(name)
+
+
+def test_the_write_switch_is_the_latest_switch_activity(store: ArangoActivityLog) -> None:
+    from app.store.activity import SWITCH_OFF, SWITCH_ON
+
+    assert store.last_switch(NS) is None
+
+    def switch(action: str, actor: Actor, reason: str, ok: bool = True) -> None:
+        activity = store.begin(
+            ActivityStart(
+                action=action, namespace=NS, kind="Namespace", name=NS, actor=actor, reason=reason
+            )
+        )
+        store.finish(activity, ok=ok)
+
+    switch(SWITCH_ON, PAUL, "demo prep")
+    _act(store, "stop", EMMET, "worker", 3, 0)  # other activity does not count
+    record = store.last_switch(NS)
+    assert record is not None
+    assert (record.enabled, record.actor, record.reason) == (True, PAUL.user, "demo prep")
+
+    switch(SWITCH_OFF, EMMET, "done", ok=False)  # a failed switch changes nothing
+    assert store.last_switch(NS).enabled is True  # type: ignore[union-attr]
+
+    switch(SWITCH_OFF, EMMET, "done")
+    assert store.last_switch(NS).enabled is False  # type: ignore[union-attr]
+    assert store.last_switch("other-ns") is None

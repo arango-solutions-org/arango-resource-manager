@@ -87,3 +87,14 @@ def _ignore_developer_env(request: pytest.FixtureRequest, monkeypatch: pytest.Mo
     get_settings.cache_clear()
     yield
     get_settings.cache_clear()
+
+
+@pytest.fixture(autouse=True)
+def _isolated_file_log(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Never read or write the developer's own .arm-state.json from a test.
+
+    The write switch lives in the activity log, so a switch flipped while
+    running the app locally would otherwise change what tests see."""
+    from app.store.state import FileActivityLog
+
+    monkeypatch.setattr("app.store.factory._file_log", FileActivityLog(tmp_path / "arm-state.json"))

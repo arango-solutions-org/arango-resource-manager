@@ -40,11 +40,22 @@ export function capabilityChips(info: ClusterInfo): Chip[] {
     },
   ]
 
+  const writes = info.writes
   if (info.safety.read_only) {
     chips.push({
       label: 'Read-only',
+      tone: 'off',
+      title: writes?.locked
+        ? 'ARM_READ_ONLY is set where the app is deployed.'
+        : 'Writes are off. Turn them on in Settings.',
+    })
+  } else {
+    chips.push({
+      label: 'Writes on',
       tone: 'warn',
-      title: 'ARM_READ_ONLY is set. Every mutating route returns 403.',
+      title: writes?.changed_by
+        ? `Turned on by ${writes.changed_by}${writes.reason ? `: ${writes.reason}` : ''}`
+        : 'Actions can change the cluster.',
     })
   }
 

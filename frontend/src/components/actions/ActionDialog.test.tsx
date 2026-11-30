@@ -80,7 +80,9 @@ describe('ActionDialog', () => {
       <ActionDialog
         title="Restart worker"
         confirmLabel="Restart"
-        run={async (dryRun) => okResult({ ...killPlan, requires_typed_confirmation: false }, dryRun)}
+        run={async (dryRun) =>
+          okResult({ ...killPlan, requires_typed_confirmation: false }, dryRun)
+        }
         onDone={() => undefined}
         onClose={() => undefined}
       />,

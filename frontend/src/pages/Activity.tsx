@@ -24,6 +24,8 @@ const LABELS: Record<string, string> = {
   kill: 'Killed',
   kill_service: 'Killed service',
   database_scale: 'Resized database',
+  writes_on: 'Turned writes on',
+  writes_off: 'Turned writes off',
 }
 
 /** ok and error are outcomes; pending means the process stopped mid-action. */

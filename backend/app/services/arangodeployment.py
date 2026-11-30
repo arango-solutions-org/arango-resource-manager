@@ -189,11 +189,11 @@ def plan_scale(clients: KubeClients, settings: Settings, tier: str, count: int) 
 def execute(
     clients: KubeClients, settings: Settings, plan: ActionPlan, tier: str, dry_run: bool
 ) -> ActionPlan:
-    if settings.read_only:
+    if settings.read_only is not False:
         raise ActionBlocked(
             BlockedReason.READ_ONLY,
-            "This instance is read-only.",
-            "Set ARM_READ_ONLY=false where the API is started.",
+            "Writes are off.",
+            "Turn writes on in Settings.",
         )
     if not settings.allow_database_scaling:
         raise ActionBlocked(

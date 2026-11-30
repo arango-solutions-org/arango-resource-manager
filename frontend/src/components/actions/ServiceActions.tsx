@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { XCircle } from 'lucide-react'
 import { useState } from 'react'
+import { WRITES_OFF_HINT } from '@/lib/writes'
 
 import ActionDialog from '@/components/actions/ActionDialog'
 import Hint from '@/components/common/Hint'
@@ -28,7 +29,7 @@ export default function ServiceActions({ service, readOnly }: Props) {
   if (!canKill) return null
 
   const hint = readOnly
-    ? 'Read-only mode is on (ARM_READ_ONLY). No action will run.'
+    ? WRITES_OFF_HINT
     : 'Force-delete every pod and scale the workloads to 0. The service dies immediately'
 
   return (

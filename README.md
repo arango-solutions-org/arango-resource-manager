@@ -51,8 +51,12 @@ with `ARM_LIVE_TESTS=1 ARM_READ_ONLY=false` and run
 
 ## Safety
 
-The app is read-only by default (`ARM_READ_ONLY=true`), with two further gates
-for guarded platform workloads and for the database itself.
+Writes start off. Anyone signed in can turn them on in Settings, with a
+reason; that is recorded in the activity log like any action, and writes turn
+themselves off again after `ARM_WRITES_AUTO_OFF_HOURS` (8 by default, 0 for
+never). Setting `ARM_READ_ONLY` where the app is deployed overrides the switch:
+`true` locks writes off, `false` keeps them on. Two further gates cover guarded
+platform workloads and the database itself.
 
 Workloads owned by the ArangoDB operator are **protected**. The API refuses core
 Kubernetes mutations against them no matter how it is configured, because the
@@ -102,8 +106,8 @@ cluster through the pod's own service account.
    `ghcr.io/arango-solutions-org/arango-resource-manager` (`latest`, `sha-…`).
    The first time, an org owner must make the package public, or the pull fails.
 2. **Deploy.** In the Container Manager, add an app with that image reference
-   exactly (no `https://`), container port `8000`, global scope. The image
-   defaults to `ARM_READ_ONLY=true`; set nothing else for a read-only deploy.
+   exactly (no `https://`), global scope. It listens on `8000`. Set no env vars:
+   writes start off and are turned on from the app's Settings page.
 3. **Grant reads.** The service account the Container Manager creates can only
    read services and configmaps. Bind it a Role that can read pods, workloads,
    events, pod metrics and `arangodeployments`, or the pages load empty.

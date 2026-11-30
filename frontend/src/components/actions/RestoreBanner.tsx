@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { Undo2 } from 'lucide-react'
 import { useState } from 'react'
+import { WRITES_OFF_HINT } from '@/lib/writes'
 
 import ActionDialog from '@/components/actions/ActionDialog'
 import Hint from '@/components/common/Hint'
@@ -28,8 +29,7 @@ export default function RestoreBanner({ kind, name, record, readOnly }: Props) {
       <span className="text-xs text-foreground">
         {record ? (
           <>
-            Stopped by {record.actor} on {new Date(record.stopped_at).toLocaleString()}. It
-            had{' '}
+            Stopped by {record.actor} on {new Date(record.stopped_at).toLocaleString()}. It had{' '}
             <span className="font-mono font-semibold">{record.previous_replicas}</span>{' '}
             {record.previous_replicas === 1 ? 'replica' : 'replicas'}.
           </>
@@ -40,7 +40,7 @@ export default function RestoreBanner({ kind, name, record, readOnly }: Props) {
       <Hint
         label={
           readOnly
-            ? 'Read-only mode is on (ARM_READ_ONLY). No action will run.'
+            ? WRITES_OFF_HINT
             : record
               ? `Scale back to ${record.previous_replicas}, the count recorded when it was stopped`
               : 'Scale back to 1. The previous count was not recorded, so 1 is a guess'

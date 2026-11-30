@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { XCircle } from 'lucide-react'
 import { useState } from 'react'
+import { WRITES_OFF_HINT } from '@/lib/writes'
 
 import ActionDialog from '@/components/actions/ActionDialog'
 import Hint from '@/components/common/Hint'
@@ -19,20 +20,14 @@ interface Props {
  * Kubernetes has no "kill this container" API. The button on a container row
  * still deletes the pod, and the plan says so before anyone confirms.
  */
-export default function PodKillButton({
-  name,
-  protection,
-  readOnly,
-  container,
-  compact,
-}: Props) {
+export default function PodKillButton({ name, protection, readOnly, container, compact }: Props) {
   const [open, setOpen] = useState(false)
   const queryClient = useQueryClient()
 
   if (protection.level === 'protected') return null
 
   const hint = readOnly
-    ? 'Read-only mode is on (ARM_READ_ONLY). No action will run.'
+    ? WRITES_OFF_HINT
     : container
       ? `Kill container ${container}. This deletes the whole pod. If the workload is at 0 replicas, it will not come back.`
       : 'Kill this pod immediately. If the workload is at 0 replicas, nothing replaces it.'

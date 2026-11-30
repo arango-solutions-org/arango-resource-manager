@@ -10,7 +10,7 @@ from fastapi import APIRouter, Query
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-from app.api.deps import ActorDep, ClientsDep, SettingsDep
+from app.api.deps import ActorDep, ClientsDep, EffectiveSettingsDep, SettingsDep
 from app.config import Settings
 from app.identity import Actor
 from app.models.actions import (
@@ -42,6 +42,7 @@ _STATUS_FOR_REASON = {
     "reason_required": 422,
     "unauthenticated": 401,
     "log_unavailable": 503,
+    "locked": 409,
 }
 
 
@@ -93,7 +94,9 @@ def whoami(actor: ActorDep) -> ActorInfo:
 
 
 @router.post("/scale", response_model=ActionResult)
-def scale(request: ScaleRequest, clients: ClientsDep, settings: SettingsDep, actor: ActorDep):  # noqa: ANN201
+def scale(
+    request: ScaleRequest, clients: ClientsDep, settings: EffectiveSettingsDep, actor: ActorDep
+):  # noqa: ANN201
     try:
         snapshot = inventory_service.get_snapshot(clients)
         plan = action_service.plan_scale(
@@ -105,7 +108,9 @@ def scale(request: ScaleRequest, clients: ClientsDep, settings: SettingsDep, act
 
 
 @router.post("/stop", response_model=ActionResult)
-def stop(request: WorkloadRequest, clients: ClientsDep, settings: SettingsDep, actor: ActorDep):  # noqa: ANN201
+def stop(
+    request: WorkloadRequest, clients: ClientsDep, settings: EffectiveSettingsDep, actor: ActorDep
+):  # noqa: ANN201
     """Scale to zero, remembering the previous count so it can be restored."""
     try:
         snapshot = inventory_service.get_snapshot(clients)
@@ -118,7 +123,9 @@ def stop(request: WorkloadRequest, clients: ClientsDep, settings: SettingsDep, a
 
 
 @router.post("/restore", response_model=ActionResult)
-def restore(request: WorkloadRequest, clients: ClientsDep, settings: SettingsDep, actor: ActorDep):  # noqa: ANN201
+def restore(
+    request: WorkloadRequest, clients: ClientsDep, settings: EffectiveSettingsDep, actor: ActorDep
+):  # noqa: ANN201
     try:
         snapshot = inventory_service.get_snapshot(clients)
         plan = action_service.plan_restore(
@@ -130,7 +137,9 @@ def restore(request: WorkloadRequest, clients: ClientsDep, settings: SettingsDep
 
 
 @router.post("/restart", response_model=ActionResult)
-def restart(request: WorkloadRequest, clients: ClientsDep, settings: SettingsDep, actor: ActorDep):  # noqa: ANN201
+def restart(
+    request: WorkloadRequest, clients: ClientsDep, settings: EffectiveSettingsDep, actor: ActorDep
+):  # noqa: ANN201
     try:
         snapshot = inventory_service.get_snapshot(clients)
         plan = action_service.plan_restart(snapshot, settings, request.kind, request.name)
@@ -144,7 +153,7 @@ def delete_pod(  # noqa: ANN201
     name: str,
     request: PodDeleteRequest,
     clients: ClientsDep,
-    settings: SettingsDep,
+    settings: EffectiveSettingsDep,
     actor: ActorDep,
 ):
     try:
@@ -158,7 +167,9 @@ def delete_pod(  # noqa: ANN201
 
 
 @router.post("/kill", response_model=ActionResult)
-def kill(request: WorkloadRequest, clients: ClientsDep, settings: SettingsDep, actor: ActorDep):  # noqa: ANN201
+def kill(
+    request: WorkloadRequest, clients: ClientsDep, settings: EffectiveSettingsDep, actor: ActorDep
+):  # noqa: ANN201
     """Scale to 0 and force-delete current pods, so the service dies immediately."""
     try:
         snapshot = inventory_service.get_snapshot(clients)
@@ -173,7 +184,7 @@ def kill_service(  # noqa: ANN201
     name: str,
     request: ServiceKillRequest,
     clients: ClientsDep,
-    settings: SettingsDep,
+    settings: EffectiveSettingsDep,
     actor: ActorDep,
 ):
     """Kill every actionable workload under a service group."""

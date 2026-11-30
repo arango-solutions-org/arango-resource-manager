@@ -45,10 +45,7 @@ export default function PlanDiff({ plan }: { plan: ActionPlan }) {
           </p>
           <ul className="max-h-40 overflow-y-auto rounded-md border border-border bg-card">
             {plan.pods_terminating.map((pod) => (
-              <li
-                key={pod.name}
-                className="flex items-center gap-2 px-2 py-1 font-mono text-xs"
-              >
+              <li key={pod.name} className="flex items-center gap-2 px-2 py-1 font-mono text-xs">
                 <span className="min-w-0 flex-1 truncate text-foreground">{pod.name}</span>
                 <span className="text-muted-foreground">up {formatUptime(pod.age_seconds)}</span>
               </li>
@@ -59,8 +56,8 @@ export default function PlanDiff({ plan }: { plan: ActionPlan }) {
 
       {(plan.frees.cpu_cores !== null || plan.frees.memory_bytes !== null) && (
         <p className="font-mono text-xs text-primary">
-          frees {formatCpu(plan.frees.cpu_cores)} cores,{' '}
-          {formatMemory(plan.frees.memory_bytes)} of reservation
+          frees {formatCpu(plan.frees.cpu_cores)} cores, {formatMemory(plan.frees.memory_bytes)} of
+          reservation
         </p>
       )}
 

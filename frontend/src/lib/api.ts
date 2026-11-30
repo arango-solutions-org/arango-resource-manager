@@ -62,6 +62,11 @@ async function get<T>(path: string, schema: ParsedSchema<T>, params?: object): P
   return schema.parse(data)
 }
 
+/** Turn writes on or off. Recorded with the signed-in user and the reason. */
+export async function setWrites(enabled: boolean, reason: string): Promise<void> {
+  await http.post('/writes', { enabled, reason })
+}
+
 export function fetchClusterInfo(): Promise<ClusterInfo> {
   return get('/cluster/info', clusterInfoSchema)
 }

@@ -13,6 +13,19 @@ export const clusterInfoSchema = z.object({
     allow_guarded_actions: z.boolean(),
     allow_database_scaling: z.boolean(),
   }),
+  writes: z
+    .object({
+      read_only: z.boolean(),
+      source: z.enum(['deployment', 'switch', 'default', 'log_unavailable']),
+      locked: z.boolean(),
+      changed_by: z.string().nullable(),
+      changed_at: z.string().nullable(),
+      reason: z.string().nullable(),
+      expires_at: z.string().nullable(),
+      auto_off_hours: z.number(),
+      detail: z.string().nullable(),
+    })
+    .optional(),
   budget_mode: z.string(),
 })
 
@@ -384,6 +397,7 @@ export type LogLine = z.infer<typeof logLineSchema>
 export type ServiceLogs = z.infer<typeof serviceLogsSchema>
 export type Unbounded = z.infer<typeof unboundedSchema>
 export type ClusterInfo = z.infer<typeof clusterInfoSchema>
+export type WriteState = NonNullable<ClusterInfo['writes']>
 export type Protection = z.infer<typeof protectionSchema>
 export type ResourceTriple = z.infer<typeof resourceTripleSchema>
 export type Condition = z.infer<typeof conditionSchema>

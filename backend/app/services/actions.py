@@ -73,11 +73,13 @@ class ActionBlocked(Exception):
 
 
 def check_read_only(settings: Settings) -> None:
-    if settings.read_only:
+    # Anything but an explicit False is read-only, so settings that never went
+    # through the write switch (`app.services.writes`) fail safe.
+    if settings.read_only is not False:
         raise ActionBlocked(
             BlockedReason.READ_ONLY,
-            "This instance is read-only.",
-            "Set ARM_READ_ONLY=false where the API is started to enable actions.",
+            "Writes are off.",
+            "Turn writes on in Settings. It is recorded with your name and reason.",
         )
 
 

@@ -31,6 +31,7 @@ class BlockedReason(StrEnum):
     REASON_REQUIRED = "reason_required"
     UNAUTHENTICATED = "unauthenticated"
     LOG_UNAVAILABLE = "log_unavailable"
+    LOCKED = "locked"
 
 
 class TerminatingPod(BaseModel):
